@@ -118,6 +118,16 @@ describe('JSON schema, the schema itself', () => {
     expect(found[2].message).toBe('minLength should be a whole number, 0 or more.');
     expect(check(settings)).toEqual([]);
   });
+
+  it('reads writeOnly: a value given, never shown back, checked as any other', () => {
+    const secret: jsonSchema.JsonSchema = { type: 'object', properties: { password: { type: 'string', writeOnly: true, minLength: 4 } } };
+    expect(check(secret)).toEqual([]);
+    expect(check({ properties: { password: { writeOnly: 'yes' } } } as unknown as jsonSchema.JsonSchema).map((p) => `${p.code}@${p.path.join('.')}`)).toEqual([
+      'badKeyword@properties.password.writeOnly',
+    ]);
+    expect(validate(secret, { password: 'abc' }).problems.map((p) => p.code)).toEqual(['minLength']);
+    expect(validate(secret, { password: 'abcd' }).valid).toBe(true);
+  });
 });
 
 describe('JSON schema, the value it starts with', () => {

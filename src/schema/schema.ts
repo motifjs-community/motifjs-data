@@ -162,6 +162,7 @@ const KEYWORDS: Record<string, { expected: string; fits: (value: unknown) => boo
   maxLength: { expected: 'a whole number, 0 or more', fits: isCount },
   pattern: { expected: 'a regular expression', fits: (value) => typeof value === 'string' && patternOf(value) !== null },
   format: { expected: `one of ${FORMATS.join(', ')}`, fits: (value) => FORMATS.includes(value as SchemaFormat) },
+  writeOnly: { expected: 'true or false', fits: (value) => typeof value === 'boolean' },
   required: { expected: 'a list of field names', fits: (value) => Array.isArray(value) && value.every((name) => typeof name === 'string') },
   properties: { expected: 'an object of schemas', fits: (value) => isRecord(value) && Object.values(value).every(isRecord) },
   items: { expected: 'a schema', fits: isRecord },
