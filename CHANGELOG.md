@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.4] - 2026-12-09
+
 ### Added
 
 - `sql`: SQL as a tree, plain JSON (`version: 1`) to keep and send, for what a designer gives and what any system
