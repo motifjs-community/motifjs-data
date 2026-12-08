@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `sql`: SQL as a tree, plain JSON (`version: 1`) to keep and send, for what a designer gives and what any system
+  writes in its own dialect. A script (`SqlScript`) holds the tables it makes, their columns, keys and foreign keys, and
+  a query; a query (`SqlQuery`) is a select or a union of them, with its sources (tables, views, procedures,
+  functions), joins, calculated columns, filters, groups, order and `top`, named by the schema's logical names.
+  Parameters, relative dates (`SqlRelativeDate`, `SQL_PERIODS`) and portable functions (`SQL_FUNCTIONS`, by group and
+  number of arguments; `SQL_DATE_UNITS` for `dateAdd` and `dateDiff`) are nodes of their own. `checkQuery` gives the
+  problems of a tree read from a file, each where it is, and never throws (`SqlProblem`; `sqlProblemText` and
+  `SQL_PROBLEM_TEXTS` for their texts); `writeQuery` and `writeSql` write a query or a script in ANSI SQL, to read, not
+  to run; `sqlType` reads a type as it is written (`varchar(200)`, `DECIMAL (10, 2)`).
+- JSON schemas: `writeOnly`, a value given but never shown back (a password, a key). A form edits it masked and starts
+  it empty; left empty, it is not written. It is checked as any other value.
+
 ## [0.1.0-beta.3] - 2026-11-26
 
 ### Added
