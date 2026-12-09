@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0-beta.5] - 2026-12-09
+
 ### Added
 
 - `ChangeTracker.saveRows(rows)`: saves the changes of the given rows now, in one save, whatever the save mode; the
