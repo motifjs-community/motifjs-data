@@ -339,6 +339,9 @@ whose save failed stays, with its values, until it is saved or discarded.
 | `'background'` | the same, through one queue, without waiting |
 | `'batch'` | only on `saveChanges()`: deletions, updates, then new rows, through the adapter's `save` |
 
+`saveRows(rows)` saves the changes of the given rows now, in one save, whatever the mode; the other rows keep
+theirs. It is what a Save on one row does in `'batch'`.
+
 Updates send only the changed fields, with the row itself as it was read (`original`), so an OData etag or a
 WCF version goes with them. `statusOf(row)` tells `new`, `changed`, `removed`, `saving`, `failed` or
 `invalid`; `errorsOf(row)` holds messages by field (`''` for the whole row), from the checks and from

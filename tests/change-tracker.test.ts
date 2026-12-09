@@ -272,6 +272,33 @@ describe('ChangeTracker', () => {
     expect(tracker.statusOf(row(1))).toBe('invalid');
   });
 
+  it('saves only the given rows in batch mode; the others keep their changes', async () => {
+    const { adapter, tracker, row } = await setup('batch', { validateField: (_, value) => (value === '' ? 'Required' : null) });
+    tracker.setValue(row(1), 'amount', 11);
+    tracker.setValue(row(2), 'amount', 25);
+    tracker.setValue(row(3), 'customer', '');
+    await tracker.remove(row(3));
+    const added = tracker.add({ customer: 'Hopper', amount: 5 });
+
+    expect(await tracker.saveRows([row(2)])).toEqual({ saved: 1, failed: 0 });
+    expect(adapter.writes).toEqual(['update 2 {"amount":25} from 20']);
+    expect([tracker.statusOf(row(1)), tracker.statusOf(row(3)), tracker.statusOf(added)]).toEqual(['changed', 'removed', 'new']);
+    expect(tracker.pendingCount).toBe(3);
+
+    expect(await tracker.saveRows([added])).toEqual({ saved: 1, failed: 0 });
+    expect(adapter.writes.at(-1)).toBe('insert Hopper');
+    expect(await tracker.saveRows([row(1), row(2)])).toEqual({ saved: 1, failed: 0 });
+    expect(tracker.pendingCount).toBe(1);
+  });
+
+  it('does not send a given row with a message, and counts it as failed', async () => {
+    const { adapter, tracker, row } = await setup('batch', { validateField: (_, value) => (value === '' ? 'Required' : null) });
+    tracker.setValue(row(1), 'customer', '');
+    expect(await tracker.saveRows([row(1)])).toEqual({ saved: 0, failed: 1 });
+    expect(adapter.writes).toEqual([]);
+    expect(tracker.statusOf(row(1))).toBe('invalid');
+  });
+
   it('deletes at once in wait mode and keeps the row when the delete fails', async () => {
     const { tracker, row, source } = await setup('wait');
     expect(await tracker.remove(row(2))).toBe(true);

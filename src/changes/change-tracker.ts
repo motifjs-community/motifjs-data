@@ -327,15 +327,17 @@ export class ChangeTracker<T = Record<string, unknown>, K = unknown> extends Dis
   }
 
   /** Saves every unsaved change at once. Rows with a message are not sent and count as failed. */
-  async saveChanges(): Promise<{ saved: number; failed: number }> {
-    let failed = 0;
-    const toSend: RowEdit<T>[] = [];
-    for (const { rec, kind } of this.pendingRecords()) {
-      if (kind !== 'remove' && this.validate(rec.row) !== null) failed++;
-      else toSend.push(rec);
-    }
-    const result = toSend.length ? await this.send(toSend) : { saved: 0, failed: 0, skipped: 0 };
-    return { saved: result.saved, failed: failed + result.failed };
+  saveChanges(): Promise<{ saved: number; failed: number }> {
+    return this.sendPending(this.pendingRecords());
+  }
+
+  /**
+   * Saves the unsaved changes of these rows at once, whatever the save mode; the other rows keep theirs.
+   * Rows with a message are not sent and count as failed.
+   */
+  saveRows(rows: readonly T[]): Promise<{ saved: number; failed: number }> {
+    const ids = new Set(rows.map((row) => this.rowIdOf(row)));
+    return this.sendPending(this.pendingRecords().filter(({ rec }) => ids.has(rec.rowId)));
   }
 
   /** Takes saved new rows out of `newRows`, whether the source has them yet or not. */
@@ -348,6 +350,18 @@ export class ChangeTracker<T = Record<string, unknown>, K = unknown> extends Dis
     this.queue = [];
     this.disposables.dispose();
     super.dispose();
+  }
+
+  // Rows with a message are not sent and count as failed.
+  private async sendPending(pending: { rec: RowEdit<T>; kind: SaveKind }[]): Promise<{ saved: number; failed: number }> {
+    let failed = 0;
+    const toSend: RowEdit<T>[] = [];
+    for (const { rec, kind } of pending) {
+      if (kind !== 'remove' && this.validate(rec.row) !== null) failed++;
+      else toSend.push(rec);
+    }
+    const result = toSend.length ? await this.send(toSend) : { saved: 0, failed: 0, skipped: 0 };
+    return { saved: result.saved, failed: failed + result.failed };
   }
 
   private pendingRecords(): { rec: RowEdit<T>; kind: SaveKind }[] {

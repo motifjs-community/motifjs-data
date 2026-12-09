@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- `ChangeTracker.saveRows(rows)`: saves the changes of the given rows now, in one save, whatever the save mode; the
+  other rows keep theirs. A row with a message is not sent and counts as failed, as in `saveChanges()`.
+
 ## [0.1.0-beta.4] - 2026-12-09
 
 ### Added
