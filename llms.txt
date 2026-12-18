@@ -17,7 +17,7 @@ Run it with `npm run dev`.
 ## Install
 
 ```sh
-npm i @motifx/core@next @motifx-community/data@beta
+npm i @motifx/core @motifx-community/data@beta
 ```
 
 Everything is in one object, `data`. It is an ES module namespace, so bundlers still leave out the
