@@ -1,6 +1,6 @@
 # @motifx-community/data
 
-> A data layer with adapters for local arrays, REST, OData and WCF services. Version 0.1.0-beta.0: a preview, its API may still change before 1.0.
+> A data layer with adapters for local arrays, REST, OData and WCF services. Version 0.1.0-beta.6: a preview, its API may still change before 1.0.
 
 `motifjs-data` is a data layer with adapters for local arrays, REST, OData and WCF services for **MotifJS** (`@motifx/core`), the fine-grained reactive UI framework without a virtual DOM.
 
